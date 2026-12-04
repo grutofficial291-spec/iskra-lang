@@ -1,0 +1,235 @@
+let W = 1000
+let H = 650
+gfx.init(W, H, "Iskra Beat Saber")
+gfx.set_fps(60)
+
+let mode = 0 # 0: Auto, 1: Record, 2: Custom
+let t = 0.0
+let dur = 60.0
+let paused = false
+let score = 0
+let combo = 0
+let pulse = 0.0
+let auto_b = []
+let cust_b = []
+let parts = []
+let trail = []
+let pmx = gfx.mouse_x()
+let pmy = gfx.mouse_y()
+let pspeed = 0.0
+let last_swing = -1.0
+let flash = 0.0
+let flash_lane = 0
+let hx = 500.0
+let hy = 234.0
+let hit_y = 520.0
+let lw = 150.0
+let sx = 200.0
+
+fn clamp(v, a, b):
+    if v < a:
+        return a
+    if v > b:
+        return b
+    return v
+
+fn boom(x, y, r, g, b):
+    for i in range(18):
+        let a = rand() * TAU
+        let sp = 150.0 + rand() * 350.0
+        push(parts, {"x": x, "y": y, "vx": cos(a)*sp, "vy": sin(a)*sp, "r": r, "g": g, "b": b, "life": 0.4, "s": 6.0})
+
+fn gen_auto():
+    auto_b = []
+    let cur = 1.5
+    let step = 60.0 / 128.0
+    while cur < dur - 2.0:
+        push(auto_b, {"t": cur, "lane": randint(0, 1), "tp": 0, "st": 0, "sl": 0.0})
+        if rand() > 0.35:
+            push(auto_b, {"t": cur + step * 0.5, "lane": randint(2, 3), "tp": 1, "st": 0, "sl": 0.0})
+        cur += step
+
+fn reset():
+    t = 0.0
+    score = 0
+    combo = 0
+    paused = false
+    if mode == 1:
+        cust_b = []
+        last_swing = -1.0
+    else:
+        let arr = auto_b
+        if mode == 2:
+            arr = cust_b
+        for b in arr:
+            b.st = 0
+            b.sl = 0.0
+
+gen_auto()
+
+while not gfx.should_close():
+    let dt = min(gfx.dt(), 0.05)
+    let mx = gfx.mouse_x()
+    let my = gfx.mouse_y()
+    let spd = sqrt((mx - pmx)**2 + (my - pmy)**2) / max(dt, 0.001)
+
+    push(trail, {"x": mx, "y": my})
+    if len(trail) > 12:
+        remove(trail, 0)
+
+    # Управление режимами и файлами
+    if gfx.key_pressed("m"):
+        mode = 0
+        gen_auto()
+        reset()
+    if gfx.key_pressed("tab"):
+        mode = 1
+        reset()
+    if gfx.key_pressed("p") and len(cust_b) > 0:
+        mode = 2
+        reset()
+    if gfx.key_pressed("r"):
+        reset()
+    if gfx.key_pressed("space"):
+        paused = not paused
+    if gfx.key_pressed("s") and len(cust_b) > 0:
+        let out = []
+        for b in cust_b:
+            push(out, f"{b.t},{b.lane},{b.tp}")
+        write_file("map.txt", join(out, "\n"))
+    if gfx.key_pressed("l"):
+        let raw = read_file("map.txt")
+        if raw != nil and trim(raw) != "":
+            cust_b = []
+            for line in split(trim(raw), "\n"):
+                let p = split(trim(line), ",")
+                if len(p) >= 3:
+                    push(cust_b, {"t": float(p[0]), "lane": int(p[1]), "tp": int(p[2]), "st": 0, "sl": 0.0})
+            if len(cust_b) > 0:
+                mode = 2
+                reset()
+
+    if not paused:
+        t += dt
+        if t > dur:
+            reset()
+
+    pulse = max(0.0, pulse - dt * 3.5)
+    flash = max(0.0, flash - dt)
+
+    let i = len(parts) - 1
+    while i >= 0:
+        let p = parts[i]
+        p.x += p.vx * dt
+        p.y += p.vy * dt
+        p.vy += 400.0 * dt
+        p.life -= dt
+        if p.life <= 0.0:
+            remove(parts, i)
+        i -= 1
+
+    let lane = int(clamp(floor((mx - sx) / lw), 0, 3))
+    if mode == 1 and not paused and spd > 750.0 and spd > pspeed * 1.25 and (t - last_swing >= 0.18):
+        let tp = 1
+        if lane <= 1:
+            tp = 0
+        push(cust_b, {"t": t, "lane": lane, "tp": tp, "st": 0, "sl": 0.0})
+        if tp == 0:
+            boom(sx + (lane + 0.5) * lw, hit_y, 255, 45, 85)
+        else:
+            boom(sx + (lane + 0.5) * lw, hit_y, 30, 160, 255)
+        last_swing = t
+        flash_lane = lane
+        flash = 0.22
+        pulse = 0.9
+    pspeed = spd
+
+    # Отрисовка
+    gfx.begin()
+    let bg = int(pulse * 25.0)
+    if mode == 1:
+        gfx.clear(24 + bg, 10, 18)
+    else:
+        gfx.clear(10 + bg, 10, 18 + bg)
+
+    if mode == 1:
+        gfx.rect(sx + lane * lw, hit_y - 35, lw, 70, gfx.rgba(255, 255, 255, 18))
+        if flash > 0.0:
+            let col = gfx.rgba(30, 160, 255, int(clamp(flash * 3.5, 0.0, 1.0) * 255))
+            if flash_lane <= 1:
+                col = gfx.rgba(255, 45, 85, int(clamp(flash * 3.5, 0.0, 1.0) * 255))
+            gfx.rect(sx + flash_lane * lw + 15, hit_y - 35, lw - 30, 70, col)
+
+    for l in range(5):
+        let bx = sx + l * lw
+        gfx.line(hx + (bx - hx) * 0.12, hy, bx, H, gfx.rgba(40, 50, 80, 160))
+    gfx.rect(sx, hit_y - 22, lw * 4, 44, gfx.rgba(0, 220, 255, 25))
+    gfx.line(sx - 30, hit_y, sx + lw * 4 + 30, hit_y, gfx.rgba(0, 220, 255, 170))
+
+    let active = auto_b
+    if mode == 2:
+        active = cust_b
+    elif mode == 1:
+        active = []
+
+    for b in active:
+        let td = b.t - t
+        if td > 1.5 or td < -0.35:
+            continue
+        let z = (1.0 - td / 1.5)**2
+        let cx = hx + (sx + (b.lane + 0.5) * lw - hx) * (0.12 + 0.88 * z)
+        let cy = hy + (hit_y - hy) * z
+        let sz = 14.0 + 78.0 * z
+        let r = 30
+        let g = 160
+        let bl = 255
+        if b.tp == 0:
+            r = 255
+            g = 45
+            bl = 85
+
+        if b.st == 0:
+            if abs(td) <= 0.14 and not paused and abs(mx - cx) < sz * 0.7 and abs(my - cy) < sz * 0.7 and (spd > 150.0 or gfx.mouse_button(0)):
+                b.st = 1
+                b.sl = 0.25
+                combo += 1
+                score += 100 * (1 + combo // 10)
+                pulse = 1.0
+                boom(cx, cy, r, g, bl)
+            elif td < -0.14:
+                b.st = 2
+                combo = 0
+
+        if b.st == 0:
+            gfx.rect(cx - sz*0.5, cy - sz*0.5, sz, sz, gfx.color(r, g, bl))
+            gfx.rect(cx - sz*0.3, cy - sz*0.08, sz*0.6, sz*0.16, gfx.color(255, 255, 255))
+        elif b.st == 1 and b.sl > 0.0:
+            b.sl -= dt
+            let off = (0.25 - b.sl) * 180.0
+            let c = gfx.rgba(r, g, bl, int(clamp(b.sl * 4.0, 0.0, 1.0) * 255))
+            gfx.rect(cx - sz*0.5 - off, cy - sz*0.5, sz*0.45, sz, c)
+            gfx.rect(cx + sz*0.05 + off, cy - sz*0.5, sz*0.45, sz, c)
+
+    for p in parts:
+        gfx.circle(p.x, p.y, p.s * p.life * 2.0, gfx.rgba(p.r, p.g, p.b, int(clamp(p.life * 2.5, 0.0, 1.0) * 255)))
+
+    for k in range(len(trail) - 1):
+        let a = int((float(k + 1) / len(trail)) * 255)
+        let sc = gfx.rgba(0, 255, 220, a)
+        if mode == 1 and spd > 750.0:
+            sc = gfx.rgba(255, 200, 40, a)
+        gfx.line(trail[k].x, trail[k].y, trail[k+1].x, trail[k+1].y, sc)
+
+    let w = gfx.color(255, 255, 255)
+    gfx.text(20, 15, "[M] Auto  [TAB] Air Rec  [P] Play Custom  [S/L] Save/Load  [R] Reset  [SPACE] Pause", 16, gfx.color(100, 200, 255))
+    if mode == 1:
+        gfx.text(20, 45, f"RECORDING SWINGS: {len(cust_b)} (Press P to play)", 22, gfx.color(255, 70, 90))
+    else:
+        gfx.text(20, 45, f"SCORE: {score}  |  COMBO: {combo}x", 22, w)
+    if paused:
+        gfx.text(440, 300, "PAUSED", 32, gfx.color(255, 220, 80))
+
+    pmx = mx
+    pmy = my
+    gfx.end()
+gfx.close()
