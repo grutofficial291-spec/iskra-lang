@@ -1,0 +1,60 @@
+# Iskra self-test
+print("hello, iskra")
+print(2 + 3 * 4, 2 ** 10, 7 // 2, 7 % 3, 10 / 4)
+
+fn add(a, b):
+    return a + b
+
+print("add:", add(2, 3))
+
+let x = 10
+fn f():
+    return x + 5
+print("closure:", f())
+
+fn make():
+    let y = 42
+    fn get():
+        return y
+    return get
+
+let g = make()
+print("closure2:", g())
+
+fn fact(n):
+    if n <= 1:
+        return 1
+    return n * fact(n - 1)
+print("fact(10):", fact(10))
+
+fn fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+print("fib(15):", fib(15))
+
+let xs = [1, 2, 3]
+for v in xs:
+    print("for:", v)
+
+let i = 0
+while i < 3:
+    print("while:", i)
+    i += 1
+
+for k in range(10):
+    if k == 3:
+        continue
+    if k == 6:
+        break
+    print("flow:", k)
+
+let m = {"a": 1, "b": 2}
+print(m, keys(m), m["a"])
+print(f"x={x}, sum={add(2, 3)}")
+
+# one-line suites with semicolons
+let j = 0
+while j < 3: print("inline:", j); j += 1
+
+print("done")

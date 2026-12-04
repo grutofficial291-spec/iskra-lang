@@ -1,0 +1,4 @@
+import helper
+
+print("twice:", twice(21))
+print("helper_value:", helper_value)

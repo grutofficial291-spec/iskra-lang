@@ -1,0 +1,27 @@
+# Fibonacci: recursion, loops and timing
+fn fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+let t0 = clock()
+print("fib(30) =", fib(30))
+print("recursive seconds:", clock() - t0)
+
+fn fib_iter(n):
+    let a = 0
+    let b = 1
+    for i in range(n):
+        let t = a + b
+        a = b
+        b = t
+    return a
+
+let t1 = clock()
+print("fib_iter(90) =", fib_iter(90))
+print("iterative seconds:", clock() - t1)
+
+let xs = []
+for i in range(10):
+    push(xs, fib(i))
+print("first 10:", xs)

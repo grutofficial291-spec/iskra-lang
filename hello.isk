@@ -1,0 +1,18 @@
+# Iskra: hello world and a tiny tour
+print("Привет, Искра!")
+print("2 + 2 =", 2 + 2)
+
+fn greet(name):
+    return "Привет, " + name + "!"
+
+print(greet("мир"))
+
+let xs = [1, 2, 3, 4, 5]
+let total = 0
+for x in xs:
+    total += x
+print("сумма:", total)
+
+let m = {"язык": "Iskra", "файлы": ".isk"}
+print(m)
+print(f"это {m['язык']}, расширение {m['файлы']}")

@@ -1,0 +1,4 @@
+import modules.helper
+
+print(twice(21))
+print(helper_value)

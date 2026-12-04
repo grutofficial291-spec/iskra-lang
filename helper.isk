@@ -1,0 +1,4 @@
+fn twice(x):
+    return x * 2
+
+let helper_value = 99

@@ -1,0 +1,10 @@
+import mathx
+import geometry
+import mathx
+
+print("module:", MODULE_NAME)
+print("square(7):", square(7))
+print("cube(3):", cube(3))
+print("clamp(15, 0, 10):", clamp(15, 0, 10))
+print("circle_area(2):", circle_area(2))
+print("circle_length(2):", circle_length(2))

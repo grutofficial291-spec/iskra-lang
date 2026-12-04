@@ -1,0 +1,8 @@
+# Модуль, который сам импортирует другой модуль
+import mathx
+
+fn circle_area(r):
+    return PI * square(r)
+
+fn circle_length(r):
+    return 2 * PI * r

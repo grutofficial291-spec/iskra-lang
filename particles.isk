@@ -1,0 +1,55 @@
+# Iskra + raylib particle demo.
+# Run:  iskra examples\particles.isk
+# Left mouse button spawns particles. ESC or close button exits.
+
+gfx.init(960, 540, "Iskra — particles")
+
+let particles = []
+
+fn spawn(x, y):
+    push(particles, {
+        "x": x, "y": y,
+        "vx": (rand() - 0.5) * 260.0,
+        "vy": (rand() - 0.5) * 260.0,
+        "life": 1.0 + rand() * 2.0,
+        "hue": rand()
+    })
+
+for i in range(500):
+    spawn(480.0, 300.0)
+
+while not gfx.should_close():
+    let dt = gfx.dt()
+    if gfx.mouse_button(0):
+        for i in range(6):
+            spawn(gfx.mouse_x(), gfx.mouse_y())
+
+    gfx.begin()
+    gfx.clear(8, 10, 20)
+
+    for p in particles:
+        p["x"] = p["x"] + p["vx"] * dt
+        p["y"] = p["y"] + p["vy"] * dt
+        p["vy"] = p["vy"] + 80.0 * dt
+        p["life"] = p["life"] - dt
+
+        if p["life"] <= 0.0:
+            p["x"] = 480.0
+            p["y"] = 300.0
+            p["vx"] = (rand() - 0.5) * 260.0
+            p["vy"] = (rand() - 0.5) * 260.0
+            p["life"] = 1.0 + rand() * 2.0
+            p["hue"] = rand()
+
+        let r = 120 + int(p["hue"] * 135)
+        let g = 80 + int(p["life"] * 60)
+        let b = 255 - int(p["hue"] * 120)
+        let radius = 2.0 + p["life"] * 2.0
+        gfx.circle(p["x"], p["y"], radius, gfx.rgba(r, g, b, 190))
+
+    gfx.text(16, 16, "Iskra particles — hold LMB to spawn", 20, gfx.rgba(225, 235, 255))
+    gfx.text(16, 44, f"particles: {len(particles)}", 18, gfx.rgba(140, 190, 255))
+    gfx.draw_fps(16, 70)
+    gfx.end()
+
+gfx.close()
