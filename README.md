@@ -1,6 +1,6 @@
 # Iskra 🔥
 
-**Iskra** (Russian for *"spark"*) is a small, fast, Python-like scripting language written in C with built-in 2D graphics (`gfx`), module support, and a one-command standalone `.exe` builder.
+**Iskra** (Russian for *"spark"*) is a small, fast, Python-like scripting language written in C with built-in 2D graphics (`gfx`), module support, and a one-command standalone `.exe` builder.(https://drive.google.com/file/d/1p8XL1uNKCQBZXLTrwJ8yQjvx5R3pDE-T/view?usp=sharing)
 
 ---
 
